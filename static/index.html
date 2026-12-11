@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827"><title>سامانه مدیریت و نمایش مکانی تخلفات</title>
+  <link rel="stylesheet" href="/static/style.css?v=2.4.2"><link rel="stylesheet" href="/static/maplibre-gl.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="workspace">
+      <header class="workspace-header">
+        <div class="brand-mark">ن</div>
+        <div class="brand-copy"><h1>سامانه مدیریت تخلفات</h1><p>سامانه یکپارچه ثبت و پایش مکانی گزارش‌ها</p></div>
+        <div class="header-spacer"></div>
+        <div class="system-status"><i></i><span id="dbStatus">در حال اتصال به پایگاه داده</span></div>
+        <button id="homeMap" class="icon-button" title="نمای نقشه" aria-label="نمای نقشه">⌖</button>
+      </header>
+
+      <section id="mapView" class="map-view">
+        <div class="map-float-tools" aria-label="ابزارهای نقشه">
+          <button id="floatingFilterToggle" class="map-tool-button" type="button" title="فیلتر گزارش‌ها"><span>☷</span><b>فیلتر</b></button>
+          <button id="floatingLayersToggle" class="map-tool-button" type="button" title="مدیریت لایه‌ها"><span>▱</span><b>لایه‌ها</b></button>
+          <button id="floatingResultsToggle" class="map-tool-button" type="button" title="نمایش وضعیت نتایج"><span>▤</span><b>نتایج</b></button>
+        </div>
+        <section id="floatingFilterPanel" class="floating-panel filter-floating-panel" hidden>
+          <div class="floating-panel-head"><div><strong>فیلتر گزارش‌ها</strong><small>نتایج مستقیماً روی نقشه اعمال می‌شوند.</small></div><button class="panel-close" data-close-panel="filter" aria-label="بستن">×</button></div>
+          <div class="floating-fields">
+            <div class="field"><label for="floatingProvince">استان</label><select id="floatingProvince"></select></div>
+            <div class="field"><label for="floatingCounty">شهرستان</label><select id="floatingCounty" disabled><option value="">ابتدا استان را انتخاب کنید</option></select></div>
+            <div class="field"><label for="floatingKind">نوع ناوگان</label><select id="floatingKind"><option value="">همه ناوگان‌ها</option><option value="freight">باربری</option><option value="passenger">سواری</option></select></div>
+            <div class="field"><label for="floatingDateFrom">از تاریخ</label><input type="date" id="floatingDateFrom" dir="ltr"></div>
+            <div class="field"><label for="floatingDateTo">تا تاریخ</label><input type="date" id="floatingDateTo" dir="ltr"></div>
+          </div>
+          <div class="floating-panel-actions"><button id="floatingApplyFilters" class="primary-button">اعمال فیلتر</button><button id="floatingClearFilters" class="soft-button">پاک‌کردن</button></div>
+        </section>
+        <section id="floatingResultsPanel" class="floating-panel results-floating-panel" hidden>
+          <div class="floating-panel-head"><div><strong>وضعیت نمایش</strong><small id="floatingResultsText">گزارش‌های موجود روی نقشه</small></div><button class="panel-close" data-close-panel="results" aria-label="بستن">×</button></div>
+          <div class="results-summary"><strong id="floatingResultsCount">۰</strong><span>نقطه دارای مختصات روی نقشه</span></div>
+        </section>
+        <div id="map" role="application" aria-label="نقشه آفلاین ایران"></div>
+        <details id="mapLayers" class="map-layers">
+          <summary>تنظیم لایه‌های نقشه <span>نمایش یا پنهان‌کردن عوارض</span></summary>
+          <div class="layer-groups">
+            <fieldset class="layer-group"><legend>مرزهای اداری ایران</legend>
+              <label><input type="checkbox" data-map-layer="iran-border" checked> مرز کشور ایران</label>
+              <label><input type="checkbox" data-map-layer="province-boundaries"> مرز استان‌های ایران (از زوم ۷)</label>
+              <label><input type="checkbox" data-map-layer="boundaries"> مرز کشورهای همسایه</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>زمینه و خشکی</legend>
+              <label><input type="checkbox" data-map-layer="background" checked> پس‌زمینه</label><label><input type="checkbox" data-map-layer="ocean" checked> دریا</label><label><input type="checkbox" data-map-layer="land" checked> خشکی</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>آب‌ها</legend>
+              <label><input type="checkbox" data-map-layer="water-polygons" checked> پهنه‌های آبی</label><label><input type="checkbox" data-map-layer="water-lines" checked> رودخانه‌ها</label><label><input type="checkbox" data-map-layer="water-polygons-labels" checked> نام پهنه‌های آبی</label><label><input type="checkbox" data-map-layer="water-lines-labels" checked> نام رودخانه‌ها</label><label><input type="checkbox" data-map-layer="dam-polygons" checked> سدها</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>راه‌ها</legend>
+              <label><input type="checkbox" data-map-layer="street-polygons" checked> سطح معابر</label><label><input type="checkbox" data-map-layer="streets" checked> شبکه راه‌ها</label><label><input type="checkbox" data-map-layer="road-motorway" checked> آزادراه‌ها</label><label><input type="checkbox" data-map-layer="road-trunk" checked> بزرگراه‌ها</label><label><input type="checkbox" data-map-layer="road-primary" checked> راه‌های اصلی</label><label><input type="checkbox" data-map-layer="road-secondary" checked> راه‌های فرعی</label><label><input type="checkbox" data-map-layer="road-tertiary" checked> راه‌های ارتباطی</label><label><input type="checkbox" data-map-layer="street-labels" checked> نام و شماره راه‌ها</label><label><input type="checkbox" data-map-layer="street-polygon-labels" checked> نام معابر سطحی</label><label><input type="checkbox" data-map-layer="street-exit-labels" checked> خروجی‌ها</label><label><input type="checkbox" data-map-layer="ferries" checked> مسیرهای کشتی</label><label><input type="checkbox" data-map-layer="aerialways" checked> مسیرهای هوایی</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>مرزها و مکان‌ها</legend>
+              <label><input type="checkbox" data-map-layer="boundary-labels" checked> نام مناطق</label><label><input type="checkbox" data-map-layer="place-labels" checked> شهرها و روستاها</label><label><input type="checkbox" data-map-layer="poi-labels" checked> نقاط مهم</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>ساختمان و حمل‌ونقل</legend>
+              <label><input type="checkbox" data-map-layer="buildings" checked> ساختمان‌ها</label><label><input type="checkbox" data-map-layer="bridges" checked> پل‌ها</label><label><input type="checkbox" data-map-layer="public-transport-labels" checked> حمل‌ونقل عمومی</label>
+            </fieldset>
+            <fieldset class="layer-group"><legend>نمایش تخلفات</legend>
+              <label><input type="checkbox" data-map-layer="violation-clusters" checked> خوشه‌های تخلف</label>
+              <label><input type="checkbox" data-map-layer="violation-unclustered" checked> نقاط تکی تخلف</label>
+              <label><input type="checkbox" data-map-layer="violation-heatmap"> نقشه حرارتی (Heatmap)</label>
+            </fieldset>
+          </div>
+          <div class="layer-actions"><button id="showAllLayers" class="soft-button">نمایش همه</button><button id="hideAllLayers" class="soft-button">پنهان‌کردن همه</button><button id="resetLayers" class="soft-button">بازنشانی</button></div>
+        </details>
+        <div class="map-attribution">نقشه بر پایه داده‌های OpenStreetMap · © مشارکت‌کنندگان OpenStreetMap</div>
+      </section>
+
+      <section id="contentView" class="content-view" hidden>
+        <div class="content-top"><button id="backToMap" class="back-button">← بازگشت به نقشه</button><div><span class="eyebrow" id="viewEyebrow">مدیریت</span><h2 id="viewTitle">مدیریت کاربران</h2></div></div>
+        <div id="viewBody" class="view-body"></div>
+      </section>
+    </main>
+
+    <button id="toggleSidebar" class="sidebar-toggle" type="button" aria-controls="controlSidebar" aria-expanded="true" title="جمع‌کردن پنل کنترل">›</button>
+    <aside id="controlSidebar" class="sidebar floating-sidebar">
+      <div class="sidebar-head"><div class="sidebar-logo">ن</div><div><strong>پنل کنترل</strong><small>مدیریت سامانه</small></div><span class="sidebar-version">v2.4</span></div>
+      <div class="sidebar-section-label">منوی اصلی</div>
+      <nav class="main-nav">
+        <section class="nav-group">
+          <button class="nav-main" data-menu="management"><span class="nav-icon">⚙</span><span>مدیریت</span><span class="chevron">⌄</span></button>
+          <div class="nav-submenu" id="submenu-management"><button data-view="users">مدیریت کاربران</button><button data-view="settings">تنظیمات</button></div>
+        </section>
+        <section class="nav-group">
+          <button class="nav-main" data-menu="receive"><span class="nav-icon">⇩</span><span>دریافت اطلاعات</span><span class="chevron">⌄</span></button>
+          <div class="nav-submenu" id="submenu-receive"><button data-view="import">خواندن فایل</button><button data-view="import-history">سوابق دریافت</button></div>
+        </section>
+        <section class="nav-group">
+          <button class="nav-main" data-menu="display"><span class="nav-icon">⌖</span><span>نمایش اطلاعات</span><span class="chevron">⌄</span></button>
+          <div class="nav-submenu" id="submenu-display"><button data-view="filters">فیلتر و نمایش روی نقشه</button></div>
+        </section>
+      </nav>
+      <div class="sidebar-bottom"><div class="sidebar-tip"><span>●</span><div><strong>حالت محلی</strong><small>اطلاعات در پایگاه داده همین رایانه ذخیره می‌شود.</small></div></div><div class="sidebar-footer">سامانه مدیریت تخلفات · نسخه ۲.۴</div></div>
+    </aside>
+  </div>
+  <script src="/static/maplibre-gl.js"></script><script src="/static/app.js"></script>
+</body></html>
