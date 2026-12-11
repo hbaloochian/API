@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+.git
+database/*.db-journal
+map/*.mbtiles
+*.zip
+.pytest_cache
+EOF
