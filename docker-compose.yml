@@ -1,0 +1,15 @@
+services:
+  violations-viewer:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist SQLite database
+      - ./database:/app/database
+      # Optional: mount offline map tiles (large file)
+      - ./map:/app/map:ro
+      # Optional: mount extra static assets / fonts
+      - ./static/fonts:/app/static/fonts:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
