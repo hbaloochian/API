@@ -1,4 +1,11 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-pyjwt==2.9.0
-pydantic
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27,<1.0
+python-multipart>=0.0.9
+pydantic>=2.0
+# Optional: Excel export
+openpyxl>=3.1
+# Optional: only required to generate the Iran border GeoJSON
+mapbox-vector-tile>=2.0
+shapely>=2.0
+# Dev / tests
+pytest>=7.0
