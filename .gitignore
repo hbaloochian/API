@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+map/*.mbtiles
+static/maplibre-gl.js
+static/maplibre-gl.css
+database/
+static/mapbox-gl-rtl-text.js
+static/fonts/
